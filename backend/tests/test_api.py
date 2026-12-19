@@ -119,3 +119,34 @@ def test_scanner_user_agent_is_forbidden_not_500(client):
 def test_bad_coordinates_are_rejected(client):
     assert client.post("/find-dark-sky-zones", json={"latitude": 95, "longitude": 0}).status_code == 422
     assert client.get("/bortle-scale/95/0").status_code == 400
+
+
+def test_outlook_ranks_place_and_night_together(client, clear_skies):
+    response = client.post("/outlook?places=4&days=30", json=LOCATION)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["home"] == {"bortle_scale": 9, "estimated": False, "description": "Inner-city sky"}
+    places = data["places"]
+    assert len(places) == 4
+    assert [p["distance_miles"] for p in places] == sorted(p["distance_miles"] for p in places)
+
+    nights = data["nights"]
+    assert len(nights) == 30
+    assert [n["date"] for n in nights] == sorted(n["date"] for n in nights)
+    for n in nights:
+        assert len(n["places"]) == 4
+        scores = [c["night_score"] for c in n["places"] if c]
+        assert n["places"][n["best_place"]]["night_score"] == max(scores)
+    flags = [n["weather_available"] for n in nights]
+    assert flags[0] and not flags[-1]
+
+
+def test_outlook_limits_and_accepts_any_place_name(client, clear_skies):
+    data = client.post("/outlook?places=50&days=90", json={**LOCATION, "name": "São Paulo"}).json()
+    assert len(data["places"]) == 10
+    assert len(data["nights"]) == 30
+
+
+def test_outlook_is_compressed(client, clear_skies):
+    response = client.post("/outlook?places=2&days=3", json=LOCATION, headers={"Accept-Encoding": "gzip"})
+    assert response.headers.get("content-encoding") == "gzip"

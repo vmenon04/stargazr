@@ -65,6 +65,27 @@ export interface HourlyCondition {
   score: number;
 }
 
+/** How light-polluted the sky is where the person is. */
+export interface HomeSky {
+  bortle_scale: number;
+  estimated: boolean;
+  description: string;
+}
+
+export interface OutlookNight {
+  date: string; // the night's local date (the evening it starts)
+  weather_available: boolean;
+  best_place: number | null; // index into Outlook.places
+  places: (AstronomicalConditions | null)[]; // one per place, same order as Outlook.places
+}
+
+/** Every night at the nearest dark sky places, ranked together. */
+export interface Outlook {
+  home: HomeSky;
+  places: DarkSkyZone[];
+  nights: OutlookNight[];
+}
+
 export interface StargazingRecommendation {
   date: string; // the night's local date (the evening it starts)
   conditions: AstronomicalConditions;
