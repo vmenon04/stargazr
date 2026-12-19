@@ -1,7 +1,6 @@
 import React from 'react';
-import { Calendar, Star, Clock, Sunrise, Sunset, AlertTriangle, MapPin, Cloud } from 'lucide-react';
+import { Calendar, Star, Clock, Sunrise, Sunset, MapPin, Cloud } from 'lucide-react';
 import { StargazingRecommendation } from '../types';
-import { WeatherCard } from './WeatherCard';
 
 interface RecommendationCardProps {
   recommendation: StargazingRecommendation;
@@ -36,13 +35,6 @@ const getVisibilityColor = (score: number): string => {
   if (score >= 60) return 'text-yellow-400';
   if (score >= 40) return 'text-orange-400';
   return 'text-red-400';
-};
-
-const getVisibilityBgColor = (score: number): string => {
-  if (score >= 80) return 'bg-green-400/20';
-  if (score >= 60) return 'bg-yellow-400/20';
-  if (score >= 40) return 'bg-orange-400/20';
-  return 'bg-red-400/20';
 };
 
 const getScoreColor = (score: number): string => {

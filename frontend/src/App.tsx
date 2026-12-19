@@ -5,9 +5,9 @@ import { LocationInput } from './components/LocationInput';
 import { DarkSkyZoneCard } from './components/DarkSkyZoneCard';
 import { RecommendationCard } from './components/RecommendationCard';
 import { StarsBackground } from './components/StarsBackground';
-import { findDarkSkyZones, getStargazingRecommendations, getWeatherForecast } from './api';
-import { Location, DarkSkyZone, StargazingRecommendation, WeatherConditions } from './types';
-import { Star, Moon, Calendar, MapPin, Github, Coffee, ArrowUpDown, Cloud, Filter } from 'lucide-react';
+import { findDarkSkyZones, getStargazingRecommendations } from './api';
+import { Location, DarkSkyZone, StargazingRecommendation } from './types';
+import { Star, Moon, Calendar, MapPin, Github, Coffee, ArrowUpDown, Filter } from 'lucide-react';
 
 type SortOption = 'distance' | 'bortle' | 'name';
 type TabOption = 'zones' | 'recommendations';
