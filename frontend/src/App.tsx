@@ -1,12 +1,15 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { LocationInput } from './components/LocationInput';
 import { DarkSkyZoneCard } from './components/DarkSkyZoneCard';
-import { RecommendationCard } from './components/RecommendationCard';
+import { AnswerHero } from './components/AnswerHero';
+import { NightsChart } from './components/NightsChart';
+import { NightDetail } from './components/NightDetail';
 import { StarsBackground } from './components/StarsBackground';
 import { findDarkSkyZones, getStargazingRecommendations } from './api';
 import { Location, DarkSkyZone, StargazingRecommendation } from './types';
+import { zoneNameOf } from './format';
 import { Star, Moon, Calendar, MapPin, Github, Coffee, ArrowUpDown, Filter } from 'lucide-react';
 
 type SortOption = 'distance' | 'bortle' | 'name';
@@ -27,8 +30,39 @@ function App() {
   const [previousDisplayLimit, setPreviousDisplayLimit] = useState<number>(5);
   const [selectedZoneForRecommendations, setSelectedZoneForRecommendations] = useState<string | null>(null);
   const [loadingRecommendations, setLoadingRecommendations] = useState(false);
-  const [recommendationDays, setRecommendationDays] = useState<number>(7);
+  const [recommendationDays, setRecommendationDays] = useState<number>(14);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
   const [skyQualityFilter, setSkyQualityFilter] = useState<number[]>([1, 2, 3, 4, 5, 6, 7, 8, 9]); // All Bortle scales by default
+
+  // The night shown in detail: the one picked, else the best forecast night, else the first.
+  const selectedNight = useMemo(() => {
+    if (recommendations.length === 0) return null;
+    const picked = recommendations.find(r => r.date === selectedDate);
+    if (picked) return picked;
+    const withForecast = recommendations.filter(r => r.conditions.weather_available);
+    return (withForecast.length > 0 ? withForecast : recommendations)
+      .reduce((best, r) => (r.conditions.night_score > best.conditions.night_score ? r : best));
+  }, [recommendations, selectedDate]);
+
+  const heroZone = useMemo(() => {
+    const name = recommendations.length > 0 ? zoneNameOf(recommendations[0]) : null;
+    return name ? darkSkyZones.find(z => z.name === name) ?? null : null;
+  }, [recommendations, darkSkyZones]);
+
+  const selectNight = (date: string) => setSelectedDate(date);
+
+  const loadRecommendations = async (zoneName: string | null, days: number) => {
+    if (!location) return;
+    setLoadingRecommendations(true);
+    try {
+      setRecommendations(await getStargazingRecommendations(location, zoneName || undefined, days));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An error occurred loading recommendations');
+    } finally {
+      setLoadingRecommendations(false);
+    }
+  };
 
   // Sort and filter dark sky zones based on selected criteria and limit display
   const sortedDarkSkyZones = useMemo(() => {
@@ -81,6 +115,8 @@ function App() {
     setPreviousDisplayLimit(0);
     setAnimationKey(`search-${Date.now()}`);
     setSelectedZoneForRecommendations(null);
+    setSelectedDate(null);
+    setActiveTab('recommendations');
     setLoading(true);
     setError(null);
 
@@ -110,20 +146,10 @@ function App() {
   };
 
   const handleZoneSelectionForRecommendations = async (zoneName: string | null) => {
-    if (!location) return;
-    
     setSelectedZoneForRecommendations(zoneName);
-    setLoadingRecommendations(true);
-    
-    try {
-      const recommendationsData = await getStargazingRecommendations(location, zoneName || undefined, recommendationDays);
-      setRecommendations(recommendationsData);
-      setActiveTab('recommendations'); // Switch to recommendations tab AFTER data is loaded
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred loading recommendations');
-    } finally {
-      setLoadingRecommendations(false);
-    }
+    setSelectedDate(null);
+    setActiveTab('recommendations');
+    await loadRecommendations(zoneName, recommendationDays);
   };
 
   return (
@@ -171,6 +197,19 @@ function App() {
                   {location.name} ({location.latitude.toFixed(4)}, {location.longitude.toFixed(4)})
                 </p>
               </div>
+            )}
+
+            {recommendations.length > 0 && (
+              <AnswerHero
+                recommendations={recommendations}
+                distanceMiles={heroZone?.distance_miles ?? null}
+                onSelectNight={(date) => {
+                  setActiveTab('recommendations');
+                  selectNight(date);
+                  setTimeout(() => detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+                }}
+                loading={loadingRecommendations}
+              />
             )}
 
             {(darkSkyZones.length > 0 || recommendations.length > 0) && (
@@ -326,128 +365,61 @@ function App() {
 
                 {activeTab === 'recommendations' && recommendations.length > 0 && (
                   <div className="animate-fade-in">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
-                      <div className="flex items-center space-x-2">
-                        <Moon className="text-star-yellow" size={24} />
-                        <h2 className="text-2xl font-bold">Best Stargazing Times</h2>
+                    <div className="glass-card p-5 sm:p-6 mb-6">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-3">
+                        <div>
+                          <h2 className="text-2xl font-bold flex items-center gap-2">
+                            <Moon className="text-star-yellow" size={22} />
+                            The next {recommendations.length} nights
+                          </h2>
+                          {recommendations[0].conditions.bortle_scale_source && (
+                            <p className="mt-1 text-sm text-gray-400 flex flex-wrap items-center gap-x-2">
+                              <span>
+                                At {zoneNameOf(recommendations[0]) ?? 'your location'} (Bortle {recommendations[0].conditions.bortle_scale})
+                              </span>
+                              <button
+                                onClick={() => setActiveTab('zones')}
+                                className="text-cosmic-blue hover:text-white transition-colors"
+                              >
+                                Choose another place
+                              </button>
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <label htmlFor="days-selector" className="text-sm text-gray-300 whitespace-nowrap">
+                            Look ahead
+                          </label>
+                          <select
+                            id="days-selector"
+                            value={recommendationDays}
+                            onChange={(e) => {
+                              const newDays = parseInt(e.target.value);
+                              setRecommendationDays(newDays);
+                              loadRecommendations(selectedZoneForRecommendations, newDays);
+                            }}
+                            className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cosmic-blue focus:border-transparent hover:bg-white/15 transition-colors cursor-pointer"
+                          >
+                            <option value={7} className="bg-gray-800">7 nights</option>
+                            <option value={14} className="bg-gray-800">14 nights</option>
+                            <option value={21} className="bg-gray-800">21 nights</option>
+                            <option value={30} className="bg-gray-800">30 nights</option>
+                          </select>
+                        </div>
                       </div>
-                      
-                      {/* Days Selector */}
-                      <div className="flex items-center space-x-2">
-                        <label htmlFor="days-selector" className="text-sm text-gray-300 whitespace-nowrap">
-                          Days ahead:
-                        </label>
-                        <select
-                          id="days-selector"
-                          value={recommendationDays}
-                          onChange={async (e) => {
-                            const newDays = parseInt(e.target.value);
-                            setRecommendationDays(newDays);
-                            // Reload recommendations with new days count
-                            if (location) {
-                              setLoadingRecommendations(true);
-                              
-                              // Add a small delay for smoother transition
-                              await new Promise(resolve => setTimeout(resolve, 150));
-                              
-                              try {
-                                const recommendationsData = await getStargazingRecommendations(
-                                  location, 
-                                  selectedZoneForRecommendations || undefined, 
-                                  newDays
-                                );
-                                setRecommendations(recommendationsData);
-                              } catch (err) {
-                                setError(err instanceof Error ? err.message : 'An error occurred loading recommendations');
-                              } finally {
-                                setLoadingRecommendations(false);
-                              }
-                            }
-                          }}
-                          className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cosmic-blue focus:border-transparent hover:bg-white/15 transition-colors cursor-pointer min-w-[100px]"
-                        >
-                          <option value={3}>3 days</option>
-                          <option value={5}>5 days</option>
-                          <option value={7}>7 days</option>
-                          <option value={10}>10 days</option>
-                          <option value={14}>14 days</option>
-                          <option value={21}>21 days</option>
-                          <option value={30}>30 days</option>
-                        </select>
+                      {/* While new nights load, keep the old chart visible but dimmed. */}
+                      <div className={`transition-opacity ${loadingRecommendations ? 'opacity-50 pointer-events-none' : ''}`}>
+                        <NightsChart
+                          recommendations={recommendations}
+                          selectedDate={selectedNight?.date ?? null}
+                          onSelect={selectNight}
+                        />
                       </div>
                     </div>
-                    
-                    {loadingRecommendations ? (
-                      <div className="text-center py-12">
-                        <div className="inline-flex items-center space-x-3">
-                          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cosmic-blue"></div>
-                          <p className="text-lg text-gray-300">
-                            Loading stargazing recommendations...
-                          </p>
-                        </div>
-                      </div>
-                    ) : (
-                      <>
-                        {/* Zone Info */}
-                        {recommendations.length > 0 && recommendations[0].conditions.bortle_scale_source && (
-                          <div className="glass-card p-4 mb-6 border-cosmic-blue/30">
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center space-x-2 text-sm text-gray-300">
-                                <MapPin size={16} className="text-cosmic-blue" />
-                                <span>Calculations based on: {recommendations[0].conditions.bortle_scale_source}</span>
-                                <span className="text-cosmic-blue">
-                                  (Bortle {recommendations[0].conditions.bortle_scale})
-                                </span>
-                              </div>
-                              {selectedZoneForRecommendations && (
-                                <button
-                                  onClick={() => setActiveTab('zones')}
-                                  className="text-xs text-cosmic-blue hover:text-white transition-colors flex items-center space-x-1"
-                                >
-                                  <ArrowUpDown size={12} />
-                                  <span>View All Zones</span>
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        )}
-                        
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                          {recommendations.map((recommendation, index) => {
-                            // The backend lists nights beyond the weather forecast last.
-                            const startsOutlook = !recommendation.conditions.weather_available &&
-                              (index === 0 || recommendations[index - 1].conditions.weather_available);
-                            return (
-                              <React.Fragment key={`${recommendation.date}-${selectedZoneForRecommendations || 'default'}`}>
-                                {startsOutlook && index > 0 && (
-                                  <div className="lg:col-span-2 mt-4 border-t border-white/10 pt-6">
-                                    <h3 className="text-xl font-bold flex items-center space-x-2">
-                                      <Moon className="text-star-yellow" size={20} />
-                                      <span>Further Ahead: Moon and Darkness Only</span>
-                                    </h3>
-                                    <p className="text-sm text-gray-400 mt-1">
-                                      These nights are past the 16-day weather forecast, so clouds aren't counted yet. Check back closer to the date.
-                                    </p>
-                                  </div>
-                                )}
-                                <div
-                                  className="animate-fade-in-up"
-                                  style={{
-                                    animationDelay: `${Math.min(index, 10) * 150}ms`,
-                                    animationFillMode: 'both'
-                                  }}
-                                >
-                                  <RecommendationCard
-                                    recommendation={recommendation}
-                                    isTopRecommendation={index === 0}
-                                  />
-                                </div>
-                              </React.Fragment>
-                            );
-                          })}
-                        </div>
-                      </>
-                    )}
+
+                    <div ref={detailRef} className={`scroll-mt-4 transition-opacity ${loadingRecommendations ? 'opacity-50' : ''}`}>
+                      {selectedNight && <NightDetail key={selectedNight.date} night={selectedNight} />}
+                    </div>
                   </div>
                 )}
               </div>

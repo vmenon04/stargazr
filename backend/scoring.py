@@ -130,7 +130,20 @@ def format_time(when: Optional[datetime], astro: NightAstronomy) -> Optional[str
     return when.astimezone(astro.tz).strftime("%H:%M") if when else None
 
 
+def format_clock(when: Optional[datetime], astro: NightAstronomy) -> str:
+    """12-hour time for sentences: "9 PM", "9:30 PM", "midnight"."""
+    if when is None:
+        return ""
+    local = when.astimezone(astro.tz)
+    if local.hour == 0 and local.minute == 0:
+        return "midnight"
+    hour = local.hour % 12 or 12
+    suffix = "AM" if local.hour < 12 else "PM"
+    return f"{hour} {suffix}" if local.minute == 0 else f"{hour}:{local.minute:02d} {suffix}"
+
+
 def quality_label(score: float) -> str:
+    score = round(score)  # match the rounded score users see
     if score >= 80:
         return "Excellent"
     if score >= 60:
@@ -176,6 +189,10 @@ def score_night(astro: NightAstronomy, forecast: Optional[Forecast], bortle: int
     astronomy_score, _, _ = _score(darkness, sky)
     night_score, run, good_hours = _score(combined, sky)
     weather_score = round(100 * mean(weather), 1) if weather else None
+    window_weather = (
+        round(100 * mean(w for w in factors[run[0]:run[1] + 1] if w is not None), 1)
+        if run and has_forecast and any(w is not None for w in factors[run[0]:run[1] + 1]) else None
+    )
     best_start = considered[run[0]].when if run else None
     best_end = considered[run[1]].when + step if run else None
 
@@ -212,17 +229,22 @@ def score_night(astro: NightAstronomy, forecast: Optional[Forecast], bortle: int
         best_end=best_end,
         dark_hours=round(astro.dark_hours(), 1),
         moon_free_dark_hours=round(astro.moon_free_dark_hours(), 1),
-        good_hours=round(good_hours, 1),
+        # Reported hours count only full darkness, so they never exceed dark_hours.
+        good_hours=round(sum(
+            1 for s, q in zip(considered, combined)
+            if q >= GOOD_QUALITY and s.sun_alt <= ASTRONOMICAL_TWILIGHT_DEG
+        ) * SAMPLE_MINUTES / 60, 1),
         weather_hours=weather_hours,
         hourly=hourly,
         description="",
         notes=notes,
     )
-    result.description = describe(astro, result, has_darkness=bool(considered))
+    result.description = describe(astro, result, has_darkness=bool(considered), window_weather=window_weather)
     return result
 
 
-def describe(astro: NightAstronomy, score: NightScore, has_darkness: bool) -> str:
+def describe(astro: NightAstronomy, score: NightScore, has_darkness: bool,
+             window_weather: Optional[float] = None) -> str:
     if not has_darkness:
         return ("The sky doesn't get dark enough for stargazing this night: "
                 "the sun stays less than 12° below the horizon.")
@@ -230,8 +252,8 @@ def describe(astro: NightAstronomy, score: NightScore, has_darkness: bool) -> st
     sentences = []
     label = quality_label(score.night_score)
     if score.best_start and score.best_end:
-        sentences.append(f"{label} night, best from {format_time(score.best_start, astro)} "
-                         f"to {format_time(score.best_end, astro)}.")
+        sentences.append(f"{label} night, best from {format_clock(score.best_start, astro)} "
+                         f"to {format_clock(score.best_end, astro)}.")
     else:
         sentences.append(f"{label} night, with no stretch of good viewing.")
 
@@ -243,11 +265,21 @@ def describe(astro: NightAstronomy, score: NightScore, has_darkness: bool) -> st
     elif score.moon_free_dark_hours < 0.1:
         sentences.append(f"A {illumination:.0f}% lit moon is up all through the dark hours.")
     elif astro.moonset and astro.dark_start and astro.dark_end and astro.dark_start < astro.moonset < astro.dark_end:
-        sentences.append(f"The {illumination:.0f}% lit moon sets at {format_time(astro.moonset, astro)}.")
+        sentences.append(f"The {illumination:.0f}% lit moon sets at {format_clock(astro.moonset, astro)}.")
     elif astro.moonrise and astro.dark_start and astro.dark_end and astro.dark_start < astro.moonrise < astro.dark_end:
-        sentences.append(f"The {illumination:.0f}% lit moon rises at {format_time(astro.moonrise, astro)}.")
+        sentences.append(f"The {illumination:.0f}% lit moon rises at {format_clock(astro.moonrise, astro)}.")
 
-    if score.weather_score is not None:
+    if window_weather is not None:
+        # Describe the weather when it matters: during the best window.
+        if window_weather >= 80:
+            sentences.append("Skies should be clear then.")
+        elif window_weather >= 50:
+            sentences.append("Expect some cloud then.")
+        else:
+            sentences.append("Expect a fair amount of cloud even then.")
+        if score.weather_score is not None and score.weather_score < 50 <= window_weather:
+            sentences.append("The rest of the night looks cloudier.")
+    elif score.weather_score is not None:
         if score.weather_score >= 80:
             sentences.append("Clear skies are forecast.")
         elif score.weather_score >= 50:
