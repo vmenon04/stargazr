@@ -8,6 +8,8 @@ import { Places } from './components/Places';
 import { NightPage } from './components/NightPage';
 import { getCurrentPosition, getOutlook, nameOfPlace, searchPlace } from './api';
 import { Location, Outlook } from './types';
+import { approximatePhase } from './moon';
+import { TonightMoon } from './components/Moon';
 
 const PLACE_KEY = 'stargazr.place';
 const NIGHT_KEY = 'stargazr.night-mode';
@@ -117,6 +119,15 @@ function App() {
   const night = outlook?.nights.find((n) => n.date === picked) ?? best;
   const bestIndex = night?.best_place ?? null;
 
+  // Tonight's moon from the forecast once it arrives, from the date until then.
+  const tonight: TonightMoon = useMemo(() => {
+    const guess = approximatePhase();
+    const c = outlook?.nights[0]?.places.find((p) => p);
+    if (!c) return guess;
+    const waning = /Waning|Last/.test(c.moon_phase) || (/New|Full/.test(c.moon_phase) && guess.waning);
+    return { name: c.moon_phase, lit: c.moon_illumination / 100, waning };
+  }, [outlook]);
+
   const placeName = place?.name || 'My location';
   let body: React.ReactNode;
 
@@ -175,7 +186,9 @@ function App() {
       <main className="column">
         <Header
           placeName={place ? placeName : ''}
-          home={view ? null : outlook?.home ?? null}
+          home={outlook?.home ?? null}
+          moon={tonight}
+          southern={(place?.latitude ?? 1) < 0}
           busy={finding}
           nightMode={nightMode}
           onSearch={search}
