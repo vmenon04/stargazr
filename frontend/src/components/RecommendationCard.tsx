@@ -68,17 +68,21 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
   isTopRecommendation = false 
 }) => {
   const { date, conditions } = recommendation;
-  const formattedDate = new Date(date).toLocaleDateString('en-US', {
+  // Parse as a local date: new Date('2025-01-10') is UTC midnight, which is the 9th in the Americas.
+  const [year, month, day] = date.split('-').map(Number);
+  const nightDate = new Date(year, month - 1, day);
+  const formattedDate = nightDate.toLocaleDateString('en-US', {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
     day: 'numeric'
   });
 
-  // Calculate combined score (same algorithm as backend)
+  // The overall score comes from the backend, which scores the night hour by hour.
   const astronomyScore = conditions.visibility_score;
-  const weatherScore = conditions.weather?.weather_score || 50;
-  const combinedScore = Math.round((astronomyScore * 0.6) + (weatherScore * 0.4));
+  const weatherScore = conditions.weather?.weather_score ?? 0;
+  const combinedScore = Math.round(conditions.night_score);
+  const tz = conditions.timezone_abbreviation;
 
   return (
     <div className={`glass-card p-6 transition-all duration-300 hover:bg-white/15 ${
@@ -96,7 +100,7 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
           <h3 className="text-lg font-bold text-white mb-1">{formattedDate}</h3>
           <div className="flex items-center space-x-2 text-sm text-gray-300 mb-1">
             <Calendar size={14} />
-            <span>{new Date(date).toDateString()}</span>
+            <span>{nightDate.toDateString()}</span>
           </div>
           {conditions.bortle_scale_source?.startsWith('Dark Sky Zone:') && (
             <div className="flex items-center space-x-2 text-sm text-cosmic-blue">
@@ -159,13 +163,13 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
                 {conditions.moon_rise_time && (
                   <div className="flex items-center space-x-2 text-sm">
                     <Sunrise size={16} className="text-yellow-400" />
-                    <span className="text-gray-300">Rise: {conditions.moon_rise_time}</span>
+                    <span className="text-gray-300">Moonrise: {conditions.moon_rise_time} {tz}</span>
                   </div>
                 )}
                 {conditions.moon_set_time && (
                   <div className="flex items-center space-x-2 text-sm">
                     <Sunset size={16} className="text-orange-400" />
-                    <span className="text-gray-300">Set: {conditions.moon_set_time}</span>
+                    <span className="text-gray-300">Moonset: {conditions.moon_set_time} {tz}</span>
                   </div>
                 )}
               </div>
@@ -177,8 +181,17 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
               <Clock size={16} className="text-cosmic-blue" />
               <span className="text-white font-medium">Best Viewing Window</span>
             </div>
-            <div className="text-sm text-gray-300">
-              <div>{conditions.best_viewing_start} - {conditions.best_viewing_end}</div>
+            <div className="text-sm text-gray-300 space-y-1">
+              <div>
+                {conditions.best_viewing_start && conditions.best_viewing_end
+                  ? `${conditions.best_viewing_start} - ${conditions.best_viewing_end} ${tz}`
+                  : 'No good viewing window'}
+              </div>
+              {conditions.darkness_start && conditions.darkness_end && (
+                <div className="text-gray-400">
+                  Fully dark {conditions.darkness_start} - {conditions.darkness_end} ({conditions.moon_free_dark_hours} of {conditions.dark_hours} hrs moon-free)
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -187,6 +200,11 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
           <p className="text-sm text-gray-300 leading-relaxed">
             {conditions.conditions_description}
           </p>
+          {conditions.notes.map((note) => (
+            <p key={note} className="mt-2 text-sm text-orange-300">
+              ⚠️ {note}
+            </p>
+          ))}
         </div>
       </div>
 
@@ -196,7 +214,7 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
           <div className="flex items-center mb-3">
             <div className="flex items-center space-x-2">
               <Cloud className="w-4 h-4 text-cosmic-blue" />
-              <span className="text-sm font-medium text-white">Weather Details</span>
+              <span className="text-sm font-medium text-white">Weather Overnight</span>
             </div>
           </div>
           

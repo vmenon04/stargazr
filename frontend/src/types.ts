@@ -31,20 +31,42 @@ export interface DarkSkyZone {
 export interface AstronomicalConditions {
   moon_phase: string;
   moon_illumination: number;
-  moon_rise_time?: string;
-  moon_set_time?: string;
-  best_viewing_start: string;
-  best_viewing_end: string;
-  visibility_score: number;
+  moon_rise_time?: string | null;
+  moon_set_time?: string | null;
+  // Times are HH:MM in the observing site's local time zone.
+  best_viewing_start: string | null; // null when no stretch of the night is good
+  best_viewing_end: string | null;
+  visibility_score: number; // darkness and moon only
+  night_score: number; // darkness, moon, weather and light pollution combined
   conditions_description: string;
   bortle_scale?: number;
   bortle_scale_estimated?: boolean;
   bortle_scale_source?: string;
-  weather?: WeatherConditions;
+  timezone: string;
+  timezone_abbreviation: string;
+  sunset_time: string | null;
+  sunrise_time: string | null;
+  darkness_start: string | null;
+  darkness_end: string | null;
+  dark_hours: number;
+  moon_free_dark_hours: number;
+  good_hours: number;
+  weather_available: boolean;
+  notes: string[];
+  hourly: HourlyCondition[];
+  weather?: WeatherConditions | null;
+}
+
+export interface HourlyCondition {
+  time: string; // local ISO 8601 with offset
+  sun_altitude: number;
+  moon_altitude: number;
+  cloud_cover: number | null;
+  score: number;
 }
 
 export interface StargazingRecommendation {
-  date: string;
+  date: string; // the night's local date (the evening it starts)
   conditions: AstronomicalConditions;
   dark_sky_zones: DarkSkyZone[];
 }
