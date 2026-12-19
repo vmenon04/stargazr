@@ -5,9 +5,9 @@ import { LocationInput } from './components/LocationInput';
 import { DarkSkyZoneCard } from './components/DarkSkyZoneCard';
 import { RecommendationCard } from './components/RecommendationCard';
 import { StarsBackground } from './components/StarsBackground';
-import { findDarkSkyZones, getStargazingRecommendations, getWeatherForecast } from './api';
-import { Location, DarkSkyZone, StargazingRecommendation, WeatherConditions } from './types';
-import { Star, Moon, Calendar, MapPin, Github, Coffee, ArrowUpDown, Cloud, Filter } from 'lucide-react';
+import { findDarkSkyZones, getStargazingRecommendations } from './api';
+import { Location, DarkSkyZone, StargazingRecommendation } from './types';
+import { Star, Moon, Calendar, MapPin, Github, Coffee, ArrowUpDown, Filter } from 'lucide-react';
 
 type SortOption = 'distance' | 'bortle' | 'name';
 type TabOption = 'zones' | 'recommendations';
@@ -371,6 +371,8 @@ function App() {
                           <option value={7}>7 days</option>
                           <option value={10}>10 days</option>
                           <option value={14}>14 days</option>
+                          <option value={21}>21 days</option>
+                          <option value={30}>30 days</option>
                         </select>
                       </div>
                     </div>
@@ -411,21 +413,38 @@ function App() {
                         )}
                         
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                          {recommendations.map((recommendation, index) => (
-                            <div
-                              key={`${recommendation.date}-${selectedZoneForRecommendations || 'default'}`}
-                              className="animate-fade-in-up"
-                              style={{
-                                animationDelay: `${index * 150}ms`,
-                                animationFillMode: 'both'
-                              }}
-                            >
-                              <RecommendationCard
-                                recommendation={recommendation}
-                                isTopRecommendation={index === 0}
-                              />
-                            </div>
-                          ))}
+                          {recommendations.map((recommendation, index) => {
+                            // The backend lists nights beyond the weather forecast last.
+                            const startsOutlook = !recommendation.conditions.weather_available &&
+                              (index === 0 || recommendations[index - 1].conditions.weather_available);
+                            return (
+                              <React.Fragment key={`${recommendation.date}-${selectedZoneForRecommendations || 'default'}`}>
+                                {startsOutlook && index > 0 && (
+                                  <div className="lg:col-span-2 mt-4 border-t border-white/10 pt-6">
+                                    <h3 className="text-xl font-bold flex items-center space-x-2">
+                                      <Moon className="text-star-yellow" size={20} />
+                                      <span>Further Ahead: Moon and Darkness Only</span>
+                                    </h3>
+                                    <p className="text-sm text-gray-400 mt-1">
+                                      These nights are past the 16-day weather forecast, so clouds aren't counted yet. Check back closer to the date.
+                                    </p>
+                                  </div>
+                                )}
+                                <div
+                                  className="animate-fade-in-up"
+                                  style={{
+                                    animationDelay: `${Math.min(index, 10) * 150}ms`,
+                                    animationFillMode: 'both'
+                                  }}
+                                >
+                                  <RecommendationCard
+                                    recommendation={recommendation}
+                                    isTopRecommendation={index === 0}
+                                  />
+                                </div>
+                              </React.Fragment>
+                            );
+                          })}
                         </div>
                       </>
                     )}
@@ -466,7 +485,7 @@ function App() {
                   <span>Buy Me a Coffee</span>
                 </a>
                 <a
-                  href="https://github.com/vmenon04/darksky"
+                  href="https://github.com/vmenon04/stargazr"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center space-x-1 hover:text-white transition-colors"
