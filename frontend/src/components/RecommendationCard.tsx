@@ -73,8 +73,10 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
   // The overall score comes from the backend, which scores the night hour by hour.
   const astronomyScore = conditions.visibility_score;
   const weatherScore = conditions.weather?.weather_score ?? 0;
-  const combinedScore = Math.round(conditions.night_score);
-  const tz = conditions.timezone_abbreviation;
+  // Older API versions sent no night_score or notes.
+  const combinedScore = Math.round(conditions.night_score ?? (astronomyScore * 0.6 + weatherScore * 0.4));
+  const notes = conditions.notes ?? [];
+  const tz = conditions.timezone_abbreviation ?? '';
 
   return (
     <div className={`glass-card p-6 transition-all duration-300 hover:bg-white/15 ${
@@ -192,7 +194,7 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
           <p className="text-sm text-gray-300 leading-relaxed">
             {conditions.conditions_description}
           </p>
-          {conditions.notes.map((note) => (
+          {notes.map((note) => (
             <p key={note} className="mt-2 text-sm text-orange-300">
               ⚠️ {note}
             </p>
