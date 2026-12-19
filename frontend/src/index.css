@@ -1,187 +1,161 @@
 @tailwind base;
-@tailwind components;
-@tailwind utilities;
 
-@layer base {
-  body {
-    @apply bg-starry-night min-h-screen text-white;
+/* Black, one gray, one typeface. Night mode swaps the same roles for reds that keep night vision. */
+:root {
+  --bg: #000;
+  --fg: #f2f2f2;
+  --muted: #8a8a8a; /* 6.1:1 on black */
+  --dim: #5e5e5e; /* lines and marks only, 3.2:1 */
+  --line: #1c1c1c;
+  --rule: #2a2a2a;
+  color-scheme: dark;
+}
+
+.night-mode {
+  --fg: #ff453a;
+  --muted: #d6463d; /* 4.8:1 on black */
+  --dim: #a3322b;
+  --line: #2a0e0c;
+  --rule: #3a1310;
+}
+
+html,
+body {
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  color: var(--fg);
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.page {
+  container-type: inline-size;
+  min-height: 100vh;
+  color: var(--fg);
+}
+
+.column {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 40px clamp(20px, 5cqi, 32px) 96px;
+  box-sizing: border-box;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--fg);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--muted);
+}
+
+.link:hover {
+  text-decoration-color: var(--fg);
+}
+
+.quiet-button {
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.quiet-button:hover {
+  color: var(--fg);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.loading {
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
   }
 }
 
-@layer components {
-  .glass-card {
-    @apply bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl;
-  }
-  
-  .star {
-    @apply absolute w-1 h-1 bg-white rounded-full animate-twinkle;
-  }
-  
-  .cosmic-gradient {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  }
-
-  .line-clamp-1 {
-    display: -webkit-box;
-    -webkit-line-clamp: 1;
-    line-clamp: 1;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .line-clamp-3 {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .description-text {
-    word-wrap: break-word;
-    overflow-wrap: break-word;
-    hyphens: auto;
-  }
-
-  .description-expanded {
-    max-height: 200px;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
-  }
-
-  @media (max-width: 768px) {
-    .description-expanded {
-      max-height: 150px;
-    }
-  }
-
-  .description-expanded::-webkit-scrollbar {
-    width: 4px;
-  }
-
-  .description-expanded::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .description-expanded::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.3);
-    border-radius: 2px;
-  }
-
-  /* Card animation */
-  .animate-fade-in-up {
-    opacity: 0;
-    transform: translateY(20px);
-    animation: fadeInUp 0.6s ease-out forwards;
-  }
-
-  .animate-fade-in {
-    opacity: 0;
-    animation: fadeIn 0.4s ease-out forwards;
-  }
-
-  .animate-expand {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.3s ease-out;
-  }
-
-  .animate-expand.expanded {
-    max-height: 800px; /* Increased to accommodate longer descriptions */
-    transition: max-height 0.3s ease-in;
-  }
-
-  .animate-expand-content {
-    opacity: 0;
-    transform: translateY(-10px);
-    transition: opacity 0.2s ease-out, transform 0.2s ease-out;
-    transition-delay: 0.1s;
-  }
-
-  .animate-expand-content.expanded {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  .animate-hint-fade-in {
-    opacity: 0;
-    animation: fadeInHint 0.3s ease-out forwards;
+@media (prefers-reduced-motion: reduce) {
+  .loading {
+    animation: none;
   }
 }
 
-@keyframes fadeInHint {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.header-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'brand search night';
+  align-items: center;
+  column-gap: 24px;
+  font-size: 15px;
 }
 
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.header-brand {
+  grid-area: brand;
+  font-weight: 500;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
+.header-search {
+  grid-area: search;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.header-night {
+  grid-area: night;
+  justify-self: end;
+}
+
+/* On a phone the search gets its own row under the name. */
+@container (max-width: 520px) {
+  .header-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'brand night' 'search search';
   }
-  to {
-    opacity: 1;
-  }
-}
-
-/* Mobile-specific improvements */
-@media (max-width: 768px) {
-  /* Improve touch targets */
-  button {
-    min-height: 44px; /* Apple's recommended minimum touch target size */
-    min-width: 44px;
-  }
-  
-  /* Better card spacing on mobile */
-  .glass-card {
-    margin-bottom: 1rem;
-  }
-  
-  /* Improve text readability on mobile */
-  body {
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-  }
-}
-
-/* Improve focus states for accessibility */
-button:focus-visible {
-  outline: 2px solid #3498DB;
-  outline-offset: 2px;
-}
-
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.3);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.5);
 }

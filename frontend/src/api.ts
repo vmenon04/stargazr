@@ -1,91 +1,93 @@
-import axios from 'axios';
-import { Location, DarkSkyZone, StargazingRecommendation, WeatherConditions } from './types';
+import { Location, Outlook } from './types';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
 
-const api = axios.create({
-  baseURL: API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-});
-
-// Helper function to handle API errors
-const handleApiError = (error: any, defaultMessage: string): never => {
-  if (error.response?.status === 429) {
-    const retryAfter = error.response.data?.detail?.retry_after || 60;
-    throw new Error(`Rate limit exceeded. Please wait ${retryAfter} seconds before trying again.`);
+const apiError = async (response: Response, fallback: string): Promise<never> => {
+  if (response.status === 429) {
+    throw new Error('Too many requests. Please wait a minute and try again.');
   }
-  
-  if (error.response?.data?.detail?.message) {
-    throw new Error(error.response.data.detail.message);
-  }
-  
-  console.error('API Error:', error);
-  throw new Error(defaultMessage);
-};
-
-export const findDarkSkyZones = async (location: Location, limit: number = 5): Promise<DarkSkyZone[]> => {
+  let message = fallback;
   try {
-    const response = await api.post('/find-dark-sky-zones', location, {
-      params: { limit }
-    });
-    return response.data.dark_sky_zones;
-  } catch (error) {
-    return handleApiError(error, 'Failed to find dark sky zones');
+    const body = await response.json();
+    if (typeof body?.detail === 'string') message = body.detail;
+    else if (body?.detail?.message) message = body.detail.message;
+  } catch {
+    // keep the fallback
   }
+  throw new Error(message);
 };
 
-export const getStargazingRecommendations = async (location: Location, zoneName?: string, days: number = 7): Promise<StargazingRecommendation[]> => {
+/** Every night for the next month at the dark sky places nearest a location. */
+export const getOutlook = async (location: Location, signal?: AbortSignal): Promise<Outlook> => {
+  let response: Response;
   try {
-    const params: any = { days };
-    if (zoneName) {
-      params.zone_name = zoneName;
-    }
-    
-    const response = await api.post('/stargazing-recommendations', location, {
-      params
+    response = await fetch(`${API_BASE_URL}/outlook?places=6&days=30`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ latitude: location.latitude, longitude: location.longitude }),
+      signal,
     });
-    return response.data.recommendations;
   } catch (error) {
-    return handleApiError(error, 'Failed to get stargazing recommendations');
+    if ((error as Error).name === 'AbortError') throw error;
+    throw new Error('Could not reach the forecast. Check your connection and try again.');
   }
+  if (!response.ok) return apiError(response, 'The forecast is unavailable right now.');
+  return response.json();
 };
 
-export const getWeatherForecast = async (location: Location, days: number = 5): Promise<Array<{date: string, weather: WeatherConditions}>> => {
+// Place search through OpenStreetMap's Nominatim: one request per search, never per keystroke.
+const NOMINATIM = 'https://nominatim.openstreetmap.org';
+
+interface NominatimAddress {
+  city?: string;
+  town?: string;
+  village?: string;
+  hamlet?: string;
+  suburb?: string;
+  county?: string;
+  state?: string;
+  country?: string;
+  country_code?: string;
+}
+
+/** "New York, NY" style: the place and its region, without the long tail. */
+const shortName = (address: NominatimAddress | undefined, fallback: string): string => {
+  if (!address) return fallback.split(',').slice(0, 2).join(',').trim();
+  const place = address.city || address.town || address.village || address.hamlet || address.suburb || address.county;
+  const region = address.country_code === 'us' ? address.state : address.state || address.country;
+  return [place, region].filter(Boolean).join(', ') || fallback.split(',')[0];
+};
+
+export const searchPlace = async (query: string): Promise<Location | null> => {
+  const url = `${NOMINATIM}/search?format=jsonv2&limit=1&addressdetails=1&q=${encodeURIComponent(query)}`;
+  const response = await fetch(url, { headers: { 'Accept-Language': navigator.language || 'en' } });
+  if (!response.ok) throw new Error('Place search is unavailable right now.');
+  const [hit] = await response.json();
+  if (!hit) return null;
+  return { latitude: Number(hit.lat), longitude: Number(hit.lon), name: shortName(hit.address, hit.display_name) };
+};
+
+export const nameOfPlace = async (latitude: number, longitude: number): Promise<string | null> => {
   try {
-    const response = await api.get(`/weather-forecast/${location.latitude}/${location.longitude}`, {
-      params: { days }
-    });
-    return response.data.forecasts;
-  } catch (error) {
-    return handleApiError(error, 'Failed to get weather forecast');
+    const url = `${NOMINATIM}/reverse?format=jsonv2&zoom=10&addressdetails=1&lat=${latitude}&lon=${longitude}`;
+    const response = await fetch(url, { headers: { 'Accept-Language': navigator.language || 'en' } });
+    if (!response.ok) return null;
+    const hit = await response.json();
+    return hit?.address ? shortName(hit.address, hit.display_name || '') : null;
+  } catch {
+    return null;
   }
 };
 
-export const getCurrentLocation = (): Promise<Location> => {
-  return new Promise((resolve, reject) => {
+export const getCurrentPosition = (): Promise<{ latitude: number; longitude: number }> =>
+  new Promise((resolve, reject) => {
     if (!navigator.geolocation) {
-      reject(new Error('Geolocation is not supported by this browser.'));
+      reject(new Error('This browser can’t share its location. Search for a place instead.'));
       return;
     }
-
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        resolve({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-          name: 'Current Location'
-        });
-      },
-      (error) => {
-        reject(new Error(`Geolocation error: ${error.message}`));
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 60000
-      }
+      (position) => resolve({ latitude: position.coords.latitude, longitude: position.coords.longitude }),
+      () => reject(new Error('Couldn’t get your location. Search for a place instead.')),
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
     );
   });
-};

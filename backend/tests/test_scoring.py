@@ -1,3 +1,4 @@
+import re
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -132,3 +133,20 @@ def test_night_only_partly_covered_by_forecast_is_scored_without_weather():
     assert score.weather_score is None and score.weather_hours == []
     assert any("Beyond the 16-day" in n for n in score.notes)
     assert all(h["cloud_cover"] is None for h in score.hourly)
+
+
+def test_description_uses_12_hour_times_and_window_weather():
+    night = compute_night(*NYC, NEW_MOON_NIGHT)
+    clears_at = datetime(2025, 1, 30, 1, 0, tzinfo=NEW_YORK)  # cloudy until 1 am
+    score = score_night(night, night_forecast(NEW_MOON_NIGHT, lambda t: 100.0 if t < clears_at else 0.0), bortle=2)
+    assert "best from 1 AM to " in score.description
+    assert "Skies should be clear then." in score.description
+    assert "The rest of the night looks cloudier." in score.description
+    assert not re.search(r"\b\d{2}:\d{2}\b", score.description)
+
+
+def test_good_hours_never_exceed_dark_hours():
+    for night_date in (NEW_MOON_NIGHT, date(2025, 6, 20), date(2025, 1, 17)):
+        night = compute_night(*NYC, night_date)
+        score = score_night(night, night_forecast(night_date), bortle=1)
+        assert score.good_hours <= score.dark_hours

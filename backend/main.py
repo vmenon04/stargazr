@@ -8,6 +8,7 @@ from typing import List, Optional
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from geopy.distance import geodesic
@@ -66,6 +67,7 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type", "Authorization"],
 )
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 
 @app.middleware("http")
@@ -108,7 +110,8 @@ async def add_security_headers(request: Request, call_next):
 class LocationInput(BaseModel):
     latitude: float = Field(..., ge=-90, le=90)
     longitude: float = Field(..., ge=-180, le=180)
-    name: Optional[str] = Field(None, max_length=100, min_length=1, pattern=r"^[a-zA-Z0-9\s\-_.,()]+$")
+    # Any script: place names come from a worldwide search ("Mont-Mégantic", "São Paulo").
+    name: Optional[str] = Field(None, max_length=100, min_length=1, pattern=r"^[\w\s\-.,()']+$")
 
 
 class WeatherConditions(BaseModel):
@@ -171,6 +174,25 @@ class AstronomicalConditions(BaseModel):
     notes: List[str]
     hourly: List[HourlyCondition]
     weather: Optional[WeatherConditions] = None
+
+
+class HomeSky(BaseModel):
+    bortle_scale: int
+    estimated: bool
+    description: str
+
+
+class OutlookNight(BaseModel):
+    date: str  # the night's local date: the evening it starts
+    weather_available: bool
+    best_place: Optional[int]  # index into `places` of the highest-scoring place that night
+    places: List[Optional[AstronomicalConditions]]  # one per place, in the order of `places`
+
+
+class Outlook(BaseModel):
+    home: HomeSky
+    places: List[DarkSkyZone]
+    nights: List[OutlookNight]
 
 
 class StargazingRecommendation(BaseModel):
@@ -331,6 +353,46 @@ async def get_stargazing_recommendations(request: Request, location: LocationInp
     recommendations.sort(key=lambda r: (r.conditions.weather_available, r.conditions.night_score),
                          reverse=True)
     return {"recommendations": recommendations}
+
+
+@app.post("/outlook")
+@limiter.limit("20/minute")
+async def get_outlook(request: Request, location: LocationInput, places: int = 6, days: int = 30):
+    """Every night for the next `days` (1-30) at the `places` (1-10) nearest dark sky zones.
+
+    Ranks place and night together: each night names its best place. Also reports the
+    light pollution at the location itself.
+    """
+    days = min(max(days, 1), MAX_RECOMMENDATION_DAYS)
+    zones = zones_by_distance(location.latitude, location.longitude)[:min(max(places, 1), 10)]
+
+    async def place_nights(zone: DarkSkyZone):
+        nights = await forecast_nights(zone.latitude, zone.longitude, days, zone.bortle_scale)
+        source = f"Dark Sky Zone: {zone.name}"
+        return {astro.night_date.isoformat(): build_conditions(astro, score, zone.bortle_scale, False, source)
+                for astro, score in nights}
+
+    home_task = asyncio.create_task(get_bortle(location.latitude, location.longitude))
+    per_place = await asyncio.gather(*(place_nights(z) for z in zones))
+    home_bortle, home_estimated = await home_task
+
+    dates = sorted({d for nights in per_place for d in nights})[:days]
+    outlook_nights = []
+    for d in dates:
+        row = [nights.get(d) for nights in per_place]
+        # Ties go to the nearer place.
+        scored = [(c.night_score, -i) for i, c in enumerate(row) if c is not None]
+        outlook_nights.append(OutlookNight(
+            date=d,
+            weather_available=any(c is not None and c.weather_available for c in row),
+            best_place=-max(scored)[1] if scored else None,
+            places=row,
+        ))
+    return Outlook(
+        home=HomeSky(bortle_scale=home_bortle, estimated=home_estimated, description=describe_bortle(home_bortle)),
+        places=zones,
+        nights=outlook_nights,
+    )
 
 
 @app.post("/current-location-conditions")
