@@ -153,7 +153,14 @@ def _next_event(observer: ephem.Observer, body, start: datetime, end: datetime,
 
 def compute_night(latitude: float, longitude: float, night_date: date,
                   tz: Optional[ZoneInfo] = None) -> NightAstronomy:
-    tz = tz or timezone_for(latitude, longitude)
+    """The sun and moon over one night. The result is shared between callers: don't modify it."""
+    return _compute_night(latitude, longitude, night_date, tz or timezone_for(latitude, longitude))
+
+
+# A night's sky depends only on the place and the date, and the dark sky zones are fixed,
+# so every visitor near the same zones reuses the work (~31 nights x 257 zones fits).
+@lru_cache(maxsize=8192)
+def _compute_night(latitude: float, longitude: float, night_date: date, tz: ZoneInfo) -> NightAstronomy:
     start, end = night_bounds(night_date, tz)
     start_utc, end_utc = start.astimezone(timezone.utc), end.astimezone(timezone.utc)
 
