@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { HomeSky } from '../types';
+import { Moon, TonightMoon } from './Moon';
 
 interface HeaderProps {
   placeName: string;
   home: HomeSky | null;
+  moon: TonightMoon;
+  southern: boolean;
   busy: boolean;
   nightMode: boolean;
   onSearch: (query: string) => void;
@@ -11,7 +14,7 @@ interface HeaderProps {
   onToggleNight: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ placeName, home, busy, nightMode, onSearch, onLocate, onToggleNight }) => {
+export const Header: React.FC<HeaderProps> = ({ placeName, home, moon, southern, busy, nightMode, onSearch, onLocate, onToggleNight }) => {
   const [query, setQuery] = useState(placeName);
   useEffect(() => setQuery(placeName), [placeName]);
 
@@ -24,7 +27,10 @@ export const Header: React.FC<HeaderProps> = ({ placeName, home, busy, nightMode
   return (
     <header>
       <div className="header-row">
-        <span className="header-brand">Stargazr</span>
+        <span className="header-brand">
+          <Moon moon={moon} home={home} placeName={placeName} southern={southern} red={nightMode} />
+          Stargazr
+        </span>
         <form onSubmit={submit} role="search" className="header-search">
           <label htmlFor="place" className="sr-only">Where are you?</label>
           <input
@@ -52,11 +58,6 @@ export const Header: React.FC<HeaderProps> = ({ placeName, home, busy, nightMode
           {nightMode ? 'Night mode on' : 'Night mode'}
         </button>
       </div>
-      {home && (
-        <p className="muted" style={{ margin: 0, fontSize: 13 }}>
-          Bortle {home.bortle_scale}{home.estimated ? ' (estimated)' : ''} in {placeName.split(',')[0]}
-        </p>
-      )}
     </header>
   );
 };
