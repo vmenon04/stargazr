@@ -58,3 +58,28 @@ def test_successful_forecast_is_cached():
         assert first is second and route.call_count == 1
         params = route.calls[0].request.url.params
         assert params["forecast_days"] == "16" and params["timezone"] == "auto"
+
+
+def test_refusal_is_reported_and_backed_off(monkeypatch):
+    import asyncio
+    import httpx
+    import weather
+
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(429, json={"error": True, "reason": "Daily API request limit exceeded."})
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            first = await weather.get_forecast(40.0, -74.0, client=client)
+            second = await weather.get_forecast(41.0, -75.0, client=client)
+        return first, second
+
+    first, second = asyncio.run(run())
+    assert first is None and second is None
+    assert len(calls) == 1  # the second place waited instead of asking again
+    s = weather.status()
+    assert s["ok"] is False and s["backing_off"]
+    assert "HTTP 429: Daily API request limit exceeded." in s["last_error"]

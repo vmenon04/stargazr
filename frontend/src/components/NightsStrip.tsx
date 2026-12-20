@@ -61,8 +61,10 @@ export const NightsStrip: React.FC<NightsStripProps> = ({ outlook, selected, onP
               }}
             >
               <span aria-hidden="true" style={{
-                display: 'block', width: 0, height: Math.max(3, (n.score / 100) * HEIGHT),
-                borderLeft: `3px ${n.forecast ? 'solid' : 'dotted'} ${color}`,
+                display: 'block', width: 3, height: Math.max(3, Math.round((n.score / 100) * HEIGHT)),
+                // Dots are painted, not a dotted border: Safari spaces dotted borders to fit and
+                // can collapse a short or off-pixel one to a single dot. These start at the baseline.
+                background: n.forecast ? color : `repeating-linear-gradient(to top, ${color} 0 3px, transparent 3px 6px)`,
                 opacity: hover && hover !== n.date && !isSelected ? 0.7 : 1,
               }} />
             </button>

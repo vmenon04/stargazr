@@ -17,6 +17,8 @@ OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 MAX_FORECAST_DAYS = 16
 CACHE_TTL_SECONDS = 60 * 60
 MAX_CACHE_ENTRIES = 1000
+# After Open-Meteo turns us away, wait before asking again rather than adding to a rate limit.
+BACKOFF_SECONDS = 10 * 60
 
 HOURLY_VARIABLES = [
     "temperature_2m",
@@ -60,8 +62,27 @@ class Forecast:
 _cache: "OrderedDict[tuple[float, float], tuple[Forecast, float]]" = OrderedDict()
 
 
+_status = {"ok": None, "last_error": None, "last_error_at": None, "retry_after": 0.0}
+
+
 def clear_cache() -> None:
     _cache.clear()
+    _status.update(ok=None, last_error=None, last_error_at=None, retry_after=0.0)
+
+
+def status() -> dict:
+    """Whether the last forecast request worked, and why not if it didn't."""
+    return {k: v for k, v in _status.items() if k != "retry_after"} | {
+        "backing_off": time.time() < _status["retry_after"],
+    }
+
+
+def _failed(key, reason: str, back_off: bool) -> None:
+    logger.warning("Open-Meteo forecast failed for %s: %s", key, reason)
+    _status.update(ok=False, last_error=reason[:300],
+                   last_error_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+    if back_off:
+        _status["retry_after"] = time.time() + BACKOFF_SECONDS
 
 
 def parse_forecast(data: dict) -> Forecast:
@@ -105,6 +126,8 @@ async def get_forecast(latitude: float, longitude: float,
     if cached and time.time() - cached[1] < CACHE_TTL_SECONDS:
         _cache.move_to_end(key)
         return cached[0]
+    if time.time() < _status["retry_after"]:
+        return None
 
     params = {
         "latitude": key[0],
@@ -122,11 +145,24 @@ async def get_forecast(latitude: float, longitude: float,
                 response = await own_client.get(OPEN_METEO_URL, params=params)
         else:
             response = await client.get(OPEN_METEO_URL, params=params)
-        response.raise_for_status()
-        forecast = parse_forecast(response.json())
-    except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
-        logger.warning("Open-Meteo forecast failed for %s: %s", key, exc)
+    except httpx.HTTPError as exc:
+        _failed(key, f"{type(exc).__name__}: {exc}", back_off=False)
         return None
+    if response.status_code != 200:
+        # Open-Meteo explains refusals in the body: {"error": true, "reason": "..."}.
+        try:
+            reason = response.json().get("reason") or response.text
+        except ValueError:
+            reason = response.text
+        _failed(key, f"HTTP {response.status_code}: {reason}",
+                back_off=response.status_code == 429 or "limit" in str(reason).lower())
+        return None
+    try:
+        forecast = parse_forecast(response.json())
+    except (ValueError, KeyError, TypeError) as exc:
+        _failed(key, f"Unreadable forecast: {exc}", back_off=False)
+        return None
+    _status["ok"] = True
 
     _cache[key] = (forecast, time.time())
     _cache.move_to_end(key)
