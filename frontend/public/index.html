@@ -3,39 +3,35 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    
-    <!-- Basic Meta -->
     <title>Stargazr</title>
-    <meta name="description" content="Find the closest dark sky zones and discover the best times for stargazing." />
+    <meta name="description" content="The best night to see the stars in the next month, and the dark sky place to go." />
     <meta name="theme-color" content="#000000" />
-    
-    <!-- Web App Manifest (handles most icons and PWA features) -->
+
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    
-    <!-- Favicon (fallback for browsers) -->
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⭐</text></svg>" />
-    
-    <!-- Apple Touch Icon (iOS home screen) -->
-    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230B1426%22/><text x=%2250%22 y=%2265%22 font-size=%2260%22 text-anchor=%22middle%22>⭐</text></svg>" />
-    
-    <!-- Open Graph / Social Sharing -->
+    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="%PUBLIC_URL%/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="%PUBLIC_URL%/favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="%PUBLIC_URL%/icon-192.png" />
+    <link rel="apple-touch-icon" href="%PUBLIC_URL%/apple-touch-icon.png" />
+
+    <!-- Link previews: messages, Slack, social -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://stargazr.org/" />
+    <meta property="og:site_name" content="Stargazr" />
+    <meta property="og:url" content="https://www.stargazr.org/" />
     <meta property="og:title" content="Stargazr" />
-    <meta property="og:description" content="Find the closest dark sky zones and discover the best times for stargazing." />
-    <meta property="og:image" content="https://stargazr.org/og-image.png" />
+    <meta property="og:description" content="The best night to see the stars, and where to go." />
+    <meta property="og:image" content="https://www.stargazr.org/share.png" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    
-    <!-- Twitter Card -->
+    <meta property="og:image:alt" content="Stargazr: a half-lit moon on black beside the line “The best night to see the stars, and where to go.”" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://stargazr.org/" />
     <meta name="twitter:title" content="Stargazr" />
-    <meta name="twitter:description" content="Find the closest dark sky zones and discover the best times for stargazing." />
-    <meta name="twitter:image" content="https://stargazr.org/og-image.png" />
+    <meta name="twitter:description" content="The best night to see the stars, and where to go." />
+    <meta name="twitter:image" content="https://www.stargazr.org/share.png" />
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <noscript>You need to enable JavaScript to see the forecast.</noscript>
     <div id="root"></div>
   </body>
 </html>
