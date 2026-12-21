@@ -201,7 +201,7 @@ function App() {
       </main>
       <footer className="column muted" style={{ paddingTop: 0, paddingBottom: 48, display: 'flex', gap: 24, fontSize: 13 }}>
         <a className="link" style={{ color: 'inherit' }} href="https://github.com/vmenon04/stargazr" target="_blank" rel="noopener noreferrer">Source</a>
-        <a className="link" style={{ color: 'inherit' }} href="https://coff.ee/vmenon" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
+        <a className="link" style={{ color: 'inherit' }} href="https://buymeacoffee.com/vmenon" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
       </footer>
       <Analytics />
       <SpeedInsights />
