@@ -1,0 +1,326 @@
+[
+  {
+    "_metadata": {
+      "original_index": 46,
+      "null_fields": [
+        "state"
+      ],
+      "null_count": 1
+    },
+    "name": "Dark Sky Park Bulbjerg",
+    "latitude": 57.153575,
+    "longitude": 8.9600938,
+    "designation_type": "International Dark Sky Park",
+    "description": "Located in the Thy region along the North Sea's shores in northwestern Denmark, Dark Sky Park Bulbjerg occupies a stunning expanse encompassing the areas of",
+    "country": "Danmark",
+    "state": null,
+    "sky_quality": 21.75,
+    "bortle_scale": 4
+  },
+  {
+    "_metadata": {
+      "original_index": 55,
+      "null_fields": [
+        "state"
+      ],
+      "null_count": 1
+    },
+    "name": "Minami-Rokuroshi",
+    "latitude": 35.8805611,
+    "longitude": 136.7587427,
+    "designation_type": "Urban Night Sky Place",
+    "description": "Minami-Rokuroshi is located in Fukui Prefecture on the southwestern foothills of Mt. Kyogatake, one of Japan's 300 famous mountains",
+    "country": "日本",
+    "state": null,
+    "sky_quality": 21.51,
+    "bortle_scale": 4
+  },
+  {
+    "_metadata": {
+      "original_index": 70,
+      "null_fields": [
+        "state"
+      ],
+      "null_count": 1
+    },
+    "name": "Jelsa",
+    "latitude": 43.1616673,
+    "longitude": 16.6865015,
+    "designation_type": "International Dark Sky Community",
+    "description": "The Municipality of Jelsa is situated in the middle of the island Hvar, Croatia, and covers an area of 121.2 km2. The modern administrative territory of the Municipality of Jelsa was founded in 1993 and consists of 12 settlements: Jelsa, Gdinj, Gromin Dolac, Humac, Ivan Dolac, Pitve, Poljica, Svirče, Vrboska, Vrisnik, Zastražišće, and Zavala. At the 2021 census, the total population of all the settlements in the municipality together was 3,582 inhabitants. The town of Jelsa is situated in a bay in the middle of the Hvar's north coast. There are dense pine woods on the sloping hills of the island's southern ridge, and the agricultural plain lying to the west of Jelsa is the UNESCO (United Nations Educational, Scientific and Cultural Organization) world heritage site Starigrad Plain. While Jelsa is the first International Dark Sky Community in Croatia, it is the country's third International Dark Sky Place, after Petrova Gora-Biljeg and Vrani Kamen as International Dark Sky Parks. While the exact period is not well known, extant archaeological materials during the Roman period and a reference in the 1331 Statute of Hvar prove the existence of a settlement in this area for the past several hundred years. The present-day town of Jelsa was later founded as a port for the village of Pitve in the 14th century. From fishing and agriculture, Jelsa developed into a shipbuilding and maritime center, especially during the 19th century. The town prospered and became the administrative capital for the central municipality of the island of Hvar. To protect Jelsa's night sky, the Croatian Astronomical Union conducted a municipal-wide lighting inventory to list all existing public and private lighting. The Municipality of Jelsa then took that information and retrofitted over 1,000 public lights that are fully shielded (ULOR or upward light output ratio = 0), do not emit light above 3,000K CCT (color correlated temperature), and are only used for a necessary task. This major retrofit project has encouraged private stakeholders, such as resorts and cultural monuments, to follow this example and will work to implement quality community-friendly and environmentally-friendly lighting over the next five years. In efforts to engage the community in participating in the dark-sky movement, the Croatian Astronomical Union organized several public events, such as astronomical observations and light pollution lectures, as well as developing school activities educating various age groups on the importance of preserving dark skies.",
+    "country": "Hrvatska",
+    "state": null,
+    "sky_quality": 21.03,
+    "bortle_scale": 5
+  },
+  {
+    "_metadata": {
+      "original_index": 104,
+      "null_fields": [
+        "state"
+      ],
+      "null_count": 1
+    },
+    "name": "Quetico Provincial Park",
+    "latitude": 48.6749646,
+    "longitude": -91.1362926,
+    "designation_type": "International Dark Sky Park",
+    "description": "Quetico Provincial Park straddles the Ontario-Minnesota border. The landscape is rugged Canadian Shield speckled with over 2900 lakes, which make up 21% of the park's surface area. The park occupies a zone of transition between the boreal forest to the north, the mixed forest to the south, and great plains to the west and southwest. In future years, when there are not COVID 19 based restrictions on group gatherings discovery program at Quetico will deliver at least 4 interpretive night sky programs per year including but not limited to Perseid viewing event with the Royal Astronomical Society of Canada Thunder Bay Centre, drop-in night sky viewing, and the park will work with Lac La Croix First Nation to develop at least 1 cultural night sky program that interprets Anishinaabe culture and the night sky.",
+    "country": "Canada",
+    "state": null,
+    "sky_quality": 21.99,
+    "bortle_scale": 1
+  },
+  {
+    "_metadata": {
+      "original_index": 112,
+      "null_fields": [
+        "state"
+      ],
+      "null_count": 1
+    },
+    "name": "Kozushima Dark Sky Island",
+    "latitude": 34.0938905,
+    "longitude": 138.7244188,
+    "designation_type": "International Dark Sky Park",
+    "description": "Kozushima is a remote island located about 180 km south of the Tokyo metropolitan area. Many tourists visit the island for stargazing as they have done a wonderful job preserving the night sky. In fact, in May and June of 2020 more than 400 street and road lights were replaced with dark sky friendly fixtures with the Dark Sky Park certification in mind. It changed the night scene in the village, creating a lighting environment that protects the natural environment and the night sky while ensuring the necessary brightness for the residents' lives. The island can be reached in four hours by boat or 30 minutes by air from mainland Tokyo.",
+    "country": "日本",
+    "state": null,
+    "sky_quality": 21.95,
+    "bortle_scale": 2
+  },
+  {
+    "_metadata": {
+      "original_index": 127,
+      "null_fields": [
+        "state"
+      ],
+      "null_count": 1
+    },
+    "name": "Niue",
+    "latitude": -19.0539835,
+    "longitude": -169.8620488,
+    "designation_type": "International Dark Sky Community",
+    "description": "The world's smallest self-governing microstate by population, Niue sits alone in the Pacific Ocean, with the nearest land being the Vava'u Group of Tonga 436 km away. Affectionately known as \"The Rock,\" a reflection of its isolation and challenging environment, Niue has no standing or running freshwater and little soil; as the raised coral of the island on top of an ancient volcano does not hold water at all or soil very well. Niue's coastline is of rugged, steep limestone cliffs with a narrow coral reef broken only in one place near the capital, Alofi. The steep sides of the submerged volcano mean the seabed drops quickly, making anchoring of boats impossible. Humpback whales arrive to give birth, nurse their young, and mate within meters of the shore and the crystal-clear waters have a visibility of up to 100 meters. Polynesian navigation skills and knowledge of the night sky made arriving and settling in Niue possible and its isolation and geography shaped the culture and helped form an independent and proud nation. Niue has the distinction of being categorized as both an International Dark Sky Community and International Dark Sky Sanctuary, as well as being the first country in the world to ever be certified as a Dark Sky Place.",
+    "country": "Niuē",
+    "state": null,
+    "sky_quality": 21.98,
+    "bortle_scale": 2
+  },
+  {
+    "_metadata": {
+      "original_index": 132,
+      "null_fields": [
+        "state"
+      ],
+      "null_count": 1
+    },
+    "name": "Vrani kamen",
+    "latitude": 45.600506,
+    "longitude": 17.3786965,
+    "designation_type": "International Dark Sky Park",
+    "description": "The etymology of the Vrani Kamen name indicates its origin in the Proto - Slavic word vorn, over the Russian and Lithuanian terms of vorin and varnas, we have the expression vran, which means the raven. Translated into English, Vrani kamen means Raven's stone. Vrani kamen park is located in the territory of the Republic of Croatia. For the most part, it is under management of Croatian Forests, while the area of Petrov vrh is managed by the town of Daruvar. The Park is situated in the vicinity of the town of Daruvar and it stretches across 8 000 hectares of the Papuk mountain in Western Slavonia. Vrani kamen is 130 km away from the capital city of Zagreb, 140 km from Osijek, 300 km from the Adriatic coast, 65 km from Hunga- ry, and 60 km from Bosnia and Herzegovina.",
+    "country": "Hrvatska",
+    "state": null,
+    "sky_quality": 21.7,
+    "bortle_scale": 4
+  },
+  {
+    "_metadata": {
+      "original_index": 140,
+      "null_fields": [
+        "state"
+      ],
+      "null_count": 1
+    },
+    "name": "Petrova Gora-Biljeg",
+    "latitude": 45.2416587,
+    "longitude": 15.7651897,
+    "designation_type": "International Dark Sky Park",
+    "description": "Petrova gora is one of the most beautiful and best-preserved mountain forest landscapes in the Republic of Croatia. Due to the exceptional landscape value the area \"Petrova gora Biljeg\" in the central part of Petrova gora became a protected area in 1969 in the category known as \"significant landscape\". The area of \"Petrova Gora-Biljeg\" is protected to conserve forest habitat (its integrity and the natural composition of forest communities), stream valleys, landscape, cultural and historical values for the purpose of sustainable development, and for the needs of tourism and recreation.",
+    "country": "Hrvatska",
+    "state": null,
+    "sky_quality": 21.46,
+    "bortle_scale": 4
+  },
+  {
+    "_metadata": {
+      "original_index": 147,
+      "null_fields": [
+        "state"
+      ],
+      "null_count": 1
+    },
+    "name": "Pitcairn Islands",
+    "latitude": -25.0696448,
+    "longitude": -130.1466593,
+    "designation_type": "International Dark Sky Sanctuary",
+    "description": "The least populous national jurisdiction in the world and one of the most remote, the Pitcairn Islands are a group of four volcanic islands in the southern Pacific Ocean that form the sole British Overseas Territory in the South Pacific. The four islands - Pitcairn proper, Henderson, Ducie, and Oeno are scattered across several hundred miles of ocean and have a combined land area of about 47 square kilometers (18 sq mi). Henderson accounts for 86% of the Islands' land area, but only Pitcairn Island is inhabited. Today, the Pitcairn Islands can claim approximately 50 permanent inhabitants, originating from four main families. As a direct result of the Islands' remote location and small permanent population, the Pitcairn Islands enjoy some of the darkest night skies found on Earth.",
+    "country": "Pitkern Ailen",
+    "state": null,
+    "sky_quality": 22,
+    "bortle_scale": 1
+  },
+  {
+    "_metadata": {
+      "original_index": 154,
+      "null_fields": [
+        "state"
+      ],
+      "null_count": 1
+    },
+    "name": "Stewart Island / Rakiura",
+    "latitude": -46.9790993,
+    "longitude": 166.5193658,
+    "designation_type": "International Dark Sky Sanctuary",
+    "description": "Stewart Island-Rakiura lies at the extreme Southern tip of New Zealand and boasts a modest 390 residents. New Zealand's 3rd largest island by land area, 85% of Stewart Island is formally protected as the Rakiura National Park. Owing to the island's remoteness and sparse population, Stewart Island/Rakiura's exceptionally dark skies are a wonder to experience.",
+    "country": "New Zealand",
+    "state": null,
+    "sky_quality": 22,
+    "bortle_scale": 1
+  },
+  {
+    "_metadata": {
+      "original_index": 164,
+      "null_fields": [
+        "state"
+      ],
+      "null_count": 1
+    },
+    "name": "Iriomote-Ishigaki National Park",
+    "latitude": 24.3491732,
+    "longitude": 123.8568106,
+    "designation_type": "International Dark Sky Park",
+    "description": "Iriomote-Ishigaki National Park (西表石垣国立公園 Iriomote-Ishigaki Kokuritsu Kōen ) is a national park in Okinawa Prefecture, Japan. It is located within the Yaeyama Islands of the East China Sea, about 270 kilometers (168 miles) east of Taiwan. The Park consists of land distributed over several constituent islands, certain stretches of open water, and adjacent coastal areas. It is the southernmost national park in Japan, in its southernmost prefecture, and preserves the only tropical rainforest in the country. In addition to large mangrove communities at the mouths of broad rivers, the islands are ringed by living coral reefs. The Park provides refuge for a number of threatened plant and animal species, and Iriomote Island is home to the critically endangered Iriomote cat ( Prionailurus bengalensis iriomotensis ), discovered only fifty years ago. The Park also represents an unusual set of circumstances for the preservation and promotion of dark skies. The Yaeyama Islands support a permanent population of about 54,000 people settled in and among the Park's territory. They are governed by two municipalities, Ishigaki City and Taketomi Town, who along with the Japanese Ministry of the Environment are responsible for the administration of the Park. The population is heavily concentrated into Ishigaki City on Ishigaki Island, which serves as Yaeyama's sea port, airport, and main commercial hub. Despite a city of this size within the boundaries of the Park, much of the land area of the islands routinely achieves Silver- and Gold-tier night sky quality. Tourism is a significant industry in the islands, and entrepreneurs and tour operators in the area are increasingly catering to the astrotourism sector. With it comes the realization that local lighting practices contribute directly to conserving the resource that draws a steadily increasing amount of local economic activity. In the last several years, an array of local and regional governments, civic organizations, and interested residents has worked to promote the public appreciation of dark skies and an understanding that the quality of the tourist draw relates to decisions people make in their everyday lives. To that end, local lighting policies have been improved and new lighting guidance issued.",
+    "country": "日本",
+    "state": null,
+    "sky_quality": 21.98,
+    "bortle_scale": 2
+  },
+  {
+    "_metadata": {
+      "original_index": 179,
+      "null_fields": [
+        "state"
+      ],
+      "null_count": 1
+    },
+    "name": "Aotea Great Barrier Island",
+    "latitude": -37.6612545,
+    "longitude": 166.6167645,
+    "designation_type": "Dark Sky Sanctuary",
+    "description": "Great Barrier Island (GBI) is an island lying some 100 kilometers (62 miles) northeast of central Auckland in the outer Hauraki Gulf of the North Island of New Zealand. Known as \"Aotea\" to the indigenous M ā ori people, it is the sixth-largest island of New Zealand. Initially exploited for its exploited for its mineral wealth and kauri trees, its roughly 1,000 permanent residents now make a living largely from agriculture and tourism. The pace of life on GBI is slow, yet its appeal to an old way of living insulates it from the tumult of the outside world. With little development pressure and nearly 60% of its territory under the management of the New Zealand Department of Conservation as a nature reserve, GBI has retained essentially all of its natural nighttime darkness. Those conditions are protected by the Island's separation from the mainland by the Hauraki Gulf and the absence of utility electricity to power outdoor lighting. A typically dark night sky has become part of the cultural values of Islanders, as they gradually become aware of the potential astrotourism value of maintaining the integrity of the Island's largely pristine nightscapes. Islanders now wish to formalize the kinds of practices they have voluntarily observed for decades, elevating the dark night skies over GBI to a status worthy of formal protection under policies pursued by the governing Auckland Council.",
+    "country": "New Zealand",
+    "state": null,
+    "sky_quality": 22,
+    "bortle_scale": 1
+  },
+  {
+    "_metadata": {
+      "original_index": 199,
+      "null_fields": [
+        "state"
+      ],
+      "null_count": 1
+    },
+    "name": "Mayo Dark Sky Park",
+    "latitude": 53.0470819,
+    "longitude": -17.163881,
+    "designation_type": "Dark Sky Park",
+    "description": "Mayo Dark Sky Park, encompassing Wild Nephin National Park, comprises about 15,000 hectares of protected lands in the Owenduff/Nephin Mountains area of the Barony of Erris in northwest County Mayo, Republic of Ireland. The Park protects one of the largest expanses of peatland in Europe and supports a diversity of species in a unique habitat; it is especially important in this regard as it is one of the largest remaining examples of a blanket bog habitat remaining in Western Europe. The low population density of Mayo and a territory largely unsuitable for agriculture have left the area devoid of major cities, rendering its night skies very dark. The defensibility of the Park's dark skies is enhanced by its situation near the Atlantic coast. The prospects for maintaining dark nighttime conditions into the future are therefore very good. The applicants have seized on the value of this local resource as a means of promoting regional tourism, and have undertaken efforts to educate residents of nearby villages on the dark sky issue and ways they can help protect the Park. They have produced very encouraging results that raised the profile of dark skies in northwest Ireland.",
+    "country": "Ireland",
+    "state": null,
+    "sky_quality": 22,
+    "bortle_scale": 1
+  },
+  {
+    "_metadata": {
+      "original_index": 208,
+      "null_fields": [
+        "state"
+      ],
+      "null_count": 1
+    },
+    "name": "Yeongyang Firefly Eco Park",
+    "latitude": 36.8299861,
+    "longitude": 129.2597243,
+    "designation_type": "Dark Sky Park",
+    "description": "Yeongyang Firefly Eco Park is situated in Yeongyang County, an administrative region of North Gyeongsang Province in extreme eastern South Korea. Nestled in the valley of the Wangpi River, the Park is surrounded by geographically typical mountainous terrain that makes the land difficult to farm. As a result, the county is one of the least populous in a country that otherwise experiences one of the highest population densities in the world. Yet as isolated as the Park is, it is only a 4.5-hour drive from the capital, Seoul, and is readily accessible to South Korea's 50 million residents. The Park, established within the Wangpi River Basin Ecological Landscape Protected Zone, has been under legal protections since 2005. The site is significant for the conservation of fireflies, which are known to benefit from conditions of natural darkness. To this end, the Park has developed a management plan for its natural darkness in support of the local firefly population; visitors come to the site expecting low ambient light levels. In recent years, South Korean amateur astronomers have taken note of the site and flock there with increasing frequency to experience dark skies without having to travel especially far from home.",
+    "country": "대한민국",
+    "state": null,
+    "sky_quality": 21.39,
+    "bortle_scale": 4
+  },
+  {
+    "_metadata": {
+      "original_index": 212,
+      "null_fields": [
+        "state"
+      ],
+      "null_count": 1
+    },
+    "name": "Gabriela Mistral",
+    "latitude": -29.88702,
+    "longitude": -71.4227946,
+    "designation_type": "Dark Sky Sanctuary",
+    "description": "The Associated Universities for Research in Astronomy Observatory in Chile is the sole representative of 40 U.S. universities and four international affiliates who operate cutting-edge professional astronomy facilities at a near pristine, 36,000 hectare site in the Elqui Valley of northern Chile. AURA purchased the land from the Chilean government in the early 1960s, and the land title makes certain demands of the owner including a limitation of activities solely to the support of astronomical research. Between this restriction and the requirements of proper conditions for making extremely precise scientific measurements, natural darkness over the site has been preserved for decades. In addition to its value to astronomy, the site serves as crucial habitat for a number of sensitive and/or endangered species. In honor of the Chilean Nobel prize-winning poet Gabriela Mistral (1889-1957), who spent her childhood in the Elqui Valley, the site is known as the \"Gabriela Mistral Dark Sky Sanctuary.\"",
+    "country": "Chile",
+    "state": null,
+    "sky_quality": 21.13,
+    "bortle_scale": 4
+  },
+  {
+    "_metadata": {
+      "original_index": 215,
+      "null_fields": [
+        "state"
+      ],
+      "null_count": 1
+    },
+    "name": "De Boschplaat",
+    "latitude": 53.4417368,
+    "longitude": 5.2399328,
+    "designation_type": "Dark Sky Park",
+    "description": "De Boschplaat, a 40 square kilometer area the eastern side of the island of Terschelling, is a \" Natura 2000 \" Nature Reserve recognized by the European Council. It is locally managed by the conservation agency Staatsbosbeheer. Except when areas in the preserve are closed for conservation purposes, the public has unrestricted access to the entire property at all times, and eight locations within the park have been specially designated for nighttime visitors to view the stars.",
+    "country": "Nederland",
+    "state": null,
+    "sky_quality": 21.84,
+    "bortle_scale": 3
+  },
+  {
+    "_metadata": {
+      "original_index": 239,
+      "null_fields": [
+        "state"
+      ],
+      "null_count": 1
+    },
+    "name": "Sark, Channel Islands",
+    "latitude": 49.4254033,
+    "longitude": -2.4511524,
+    "designation_type": "Dark Sky Community",
+    "description": "Sark, a Channel Island protectorate of the United Kingdom near the coast of Normandy, is Europe's first International Dark Sky Community. The island's blend of history and culture attracts up to 40,000 tourists per year. Sark has neither public lighting nor motor vehicles beyond tractors used for farming; life on this singular island connotes a step back in time. A rich Milky Way is visible thanks to Sark's offshore location, its generally low use of residential and commercial electricity, and its striking absence of public street lights.",
+    "country": "Guernsey",
+    "state": null,
+    "sky_quality": 21.76,
+    "bortle_scale": 4
+  },
+  {
+    "_metadata": {
+      "original_index": 249,
+      "null_fields": [
+        "state"
+      ],
+      "null_count": 1
+    },
+    "name": "Kerry",
+    "latitude": 52.1453874,
+    "longitude": -9.8687228,
+    "designation_type": "Dark Sky Reserve",
+    "description": "Kerry International Dark Sky Reserve sits on the Iveragh Peninsula, home to nearly 4,000 residents, and incorporates approximately 700 square km of territory along the Wild Atlantic Way tourism trail. Its location between the Kerry Mountains and the Atlantic Ocean provides some natural protection against light pollution. The night sky has captivated the people of Ireland for millennia. Nearly 6,000 years ago, the Neolithic inhabitants of the Iveragh Peninsula built stone monuments incorporating alignments to track cycles of the Sun, Moon, and stars. According to some experts, ancient Ogham-language inscriptions found in the region may depict celestial observations.",
+    "country": "Éire / Ireland",
+    "state": null,
+    "sky_quality": 21.73,
+    "bortle_scale": 4
+  }
+]

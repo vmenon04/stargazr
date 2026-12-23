@@ -1,0 +1,67 @@
+NULL VALUE ANALYSIS REPORT
+==================================================
+
+Total entries analyzed: 257
+Entries with null values: 18
+Percentage with nulls: 7.0%
+
+NULL COUNTS BY FIELD:
+------------------------------
+state: 18 entries (7.0%)
+
+DETAILED LIST OF ENTRIES WITH NULLS:
+----------------------------------------
+
+Entry 46: Dark Sky Park Bulbjerg
+  Null fields: state
+
+Entry 55: Minami-Rokuroshi
+  Null fields: state
+
+Entry 70: Jelsa
+  Null fields: state
+
+Entry 104: Quetico Provincial Park
+  Null fields: state
+
+Entry 112: Kozushima Dark Sky Island
+  Null fields: state
+
+Entry 127: Niue
+  Null fields: state
+
+Entry 132: Vrani kamen
+  Null fields: state
+
+Entry 140: Petrova Gora-Biljeg
+  Null fields: state
+
+Entry 147: Pitcairn Islands
+  Null fields: state
+
+Entry 154: Stewart Island / Rakiura
+  Null fields: state
+
+Entry 164: Iriomote-Ishigaki National Park
+  Null fields: state
+
+Entry 179: Aotea Great Barrier Island
+  Null fields: state
+
+Entry 199: Mayo Dark Sky Park
+  Null fields: state
+
+Entry 208: Yeongyang Firefly Eco Park
+  Null fields: state
+
+Entry 212: Gabriela Mistral
+  Null fields: state
+
+Entry 215: De Boschplaat
+  Null fields: state
+
+Entry 239: Sark, Channel Islands
+  Null fields: state
+
+Entry 249: Kerry
+  Null fields: state
